@@ -308,10 +308,12 @@ fn git_push(cwd: &Path, args: &[String]) -> Result<(), String> {
         &peer,
         &local_thread,
         &peer_thread,
-        set_destination,
-        false,
-        false,
-        false,
+        super::exchange_peers::PublishOptions {
+            set_destination,
+            preview: false,
+            json: false,
+            include_loom_coordination: false,
+        },
     )
 }
 

@@ -1615,10 +1615,7 @@ fn stitch_record_vocabulary_migration_recovers_and_renames_persisted_identifiers
     for (collection, legacy_id) in [("stitch-runs", "id"), ("weave-runs", "id")] {
         for entry in fs::read_dir(store.join(collection)).unwrap() {
             let path = entry.unwrap().path();
-            if path
-                .extension()
-                .map_or(true, |extension| extension != "json")
-            {
+            if path.extension().is_none_or(|extension| extension != "json") {
                 continue;
             }
             let mut value: serde_json::Value =
@@ -25167,10 +25164,7 @@ fn swatch_bundle_restore_migrates_v9_stitch_and_weave_records() {
     for collection in ["stitch-runs", "weave-runs"] {
         for entry in fs::read_dir(store.join(collection)).unwrap() {
             let path = entry.unwrap().path();
-            if path
-                .extension()
-                .map_or(true, |extension| extension != "json")
-            {
+            if path.extension().is_none_or(|extension| extension != "json") {
                 continue;
             }
             let mut value: serde_json::Value =

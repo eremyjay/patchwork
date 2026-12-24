@@ -2121,7 +2121,7 @@ fn recover_git_export(root: &Path, json: bool) -> Result<(), String> {
         .parent()
         .ok_or("invalid Git export destination in recovery journal")?;
     let expected_adapter_dir = root.join("adapters/git");
-    let temporary_safe = temporary.as_ref().map_or(true, |temporary| {
+    let temporary_safe = temporary.as_ref().is_none_or(|temporary| {
         temporary.is_absolute()
             && temporary.parent() == Some(destination_parent)
             && temporary
@@ -4275,10 +4275,7 @@ fn collect_blob_kinds(
         for entry in entries {
             match entry.mode.as_str() {
                 "100644" | "100755" | "120000" => {
-                    if infos
-                        .get(&entry.id)
-                        .map_or(true, |info| info.kind != "blob")
-                    {
+                    if infos.get(&entry.id).is_none_or(|info| info.kind != "blob") {
                         errors.push(format!("Git file object is missing: {}", entry.id));
                         continue;
                     }

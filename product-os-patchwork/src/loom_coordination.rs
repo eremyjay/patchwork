@@ -1099,10 +1099,10 @@ fn list_sessions(root: &Path, args: &[String]) -> Result<(), String> {
     }
     let mut sessions = read_all_sessions(root)?;
     sessions.retain(|session| {
-        task.map_or(true, |task| session.task_id == task)
-            && thread.map_or(true, |thread| session.thread == thread)
-            && actor.map_or(true, |actor| session.actor_id == actor)
-            && status.map_or(true, |status| session.status == status)
+        task.is_none_or(|task| session.task_id == task)
+            && thread.is_none_or(|thread| session.thread == thread)
+            && actor.is_none_or(|actor| session.actor_id == actor)
+            && status.is_none_or(|status| session.status == status)
     });
     sessions.sort_by(|left, right| {
         right
@@ -1605,11 +1605,11 @@ fn context_command(cwd: &Path, root: &Path, args: &[String]) -> Result<(), Strin
         .flatten();
     let mut sessions = read_all_sessions(root)?;
     sessions.retain(|session| {
-        task.map_or(true, |task| session.task_id == task)
+        task.is_none_or(|task| session.task_id == task)
             && current_thread
                 .as_deref()
-                .map_or(true, |thread| session.thread == thread)
-            && workloom_id.map_or(true, |id| session.workloom_id.as_deref() == Some(id))
+                .is_none_or(|thread| session.thread == thread)
+            && workloom_id.is_none_or(|id| session.workloom_id.as_deref() == Some(id))
             && (paths.is_empty()
                 || session.events.iter().any(|event| {
                     event.paths.iter().any(|path| {
@@ -2176,10 +2176,7 @@ fn recommend(
     };
     for entry in entries {
         let path = entry.map_err(super::display)?.path();
-        if !path
-            .extension()
-            .is_some_and(|extension| extension == "json")
-        {
+        if path.extension().is_none_or(|extension| extension != "json") {
             continue;
         }
         let actor_id = path
@@ -2848,8 +2845,8 @@ fn imported_context(
     let mut records = Vec::new();
     for (origin, batch_id, batch) in read_imported_batches(root)? {
         for record in batch.records.into_iter().filter(|record| {
-            thread.map_or(true, |thread| record.thread == thread)
-                && task.map_or(true, |task| record.task_id == task)
+            thread.is_none_or(|thread| record.thread == thread)
+                && task.is_none_or(|task| record.task_id == task)
         }) {
             records.push(json!({"origin":origin,"batch_id":batch_id,"provenance":"unverified","record":record}));
         }
@@ -3150,7 +3147,7 @@ mod tests {
             updated_at: 1,
         };
         ensure_real_directory(
-            &profile_version_path(root, "agent-1", 1)
+            profile_version_path(root, "agent-1", 1)
                 .unwrap()
                 .parent()
                 .unwrap(),

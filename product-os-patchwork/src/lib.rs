@@ -1911,7 +1911,7 @@ fn migrate_stitch_run_log_paths(root: &Path) -> Result<(), String> {
                 || entry
                     .path()
                     .extension()
-                    .map_or(true, |extension| extension != "json")
+                    .is_none_or(|extension| extension != "json")
             {
                 continue;
             }
@@ -4134,7 +4134,7 @@ fn workloom_command_inner(cwd: &Path, args: &[String], recover_first: bool) -> R
                 let current = revision_for_thread(&root, &thread)?;
                 let matches = expected_thread_tip
                     .as_ref()
-                    .map_or(true, |expected| expected == &current);
+                    .is_none_or(|expected| expected == &current);
                 (current, matches)
             };
             let record_path = root.join("worklooms").join(format!("{name}.json"));
@@ -6831,9 +6831,8 @@ fn is_weave_in_history(
         let revision: Revision =
             serde_json::from_slice(&get_swatch(root, &id)?).map_err(display)?;
         if revision.parents.iter().any(|parent| parent == source)
-            && previous_target.map_or(true, |target| {
-                revision.parents.iter().any(|parent| parent == target)
-            })
+            && previous_target
+                .is_none_or(|target| revision.parents.iter().any(|parent| parent == target))
         {
             return Ok(true);
         }
@@ -8100,9 +8099,8 @@ fn apply_pattern_with_io_fault(
     let loom_root = root.parent().ok_or("invalid repository path")?;
     for (path, entry) in old {
         let replacement = new.get(path);
-        let replacement_needs_removal = replacement.map_or(true, |replacement| {
-            replacement.kind != entry.kind || cfg!(windows)
-        });
+        let replacement_needs_removal =
+            replacement.is_none_or(|replacement| replacement.kind != entry.kind || cfg!(windows));
         if replacement != Some(entry) && replacement_needs_removal {
             let full = loom_root.join(path);
             match fs::remove_file(&full) {
@@ -10706,7 +10704,7 @@ fn git_blob_abbreviation(content: Option<&str>) -> String {
 fn git_diff_path(path: &str) -> String {
     if path
         .bytes()
-        .any(|b| b == b'"' || b == b'\\' || b < 0x20 || b >= 0x7f)
+        .any(|b| b == b'"' || b == b'\\' || !(0x20..0x7f).contains(&b))
     {
         git_compatibility_quote_path(path)
     } else {

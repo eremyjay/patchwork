@@ -420,16 +420,26 @@ pub(super) fn saved_destination(
         .map(|destination| (destination.peer.clone(), destination.thread.clone())))
 }
 
+pub(super) struct PublishOptions {
+    pub(super) set_destination: bool,
+    pub(super) preview: bool,
+    pub(super) json: bool,
+    pub(super) include_loom_coordination: bool,
+}
+
 pub(super) fn publish_to_peer(
     cwd: &Path,
     peer_name: &str,
     local_thread: &str,
     peer_thread: &str,
-    set_destination: bool,
-    preview: bool,
-    json: bool,
-    include_loom_coordination: bool,
+    options: PublishOptions,
 ) -> Result<(), String> {
+    let PublishOptions {
+        set_destination,
+        preview,
+        json,
+        include_loom_coordination,
+    } = options;
     super::validate_thread_name(local_thread)?;
     super::validate_thread_name(peer_thread)?;
     let root = super::repo(cwd)?;

@@ -246,16 +246,14 @@ impl WorkloomSwatchReader {
                     ));
                 }
                 output.write_all(&decoded).map_err(super::display)?;
+            } else if super::io_fault_matches(Some("loom-create-materialize"), "write") {
+                let mut faulting_output = InjectedStorageFullWriter {
+                    output: &mut output,
+                    fail_on_next_write: true,
+                };
+                decode_entry_to(input, &pack_entry, &mut faulting_output)?;
             } else {
-                if super::io_fault_matches(Some("loom-create-materialize"), "write") {
-                    let mut faulting_output = InjectedStorageFullWriter {
-                        output: &mut output,
-                        fail_on_next_write: true,
-                    };
-                    decode_entry_to(input, &pack_entry, &mut faulting_output)?;
-                } else {
-                    decode_entry_to(input, &pack_entry, &mut output)?;
-                }
+                decode_entry_to(input, &pack_entry, &mut output)?;
             }
             if sync_contents {
                 output.sync_all().map_err(super::display)?;
@@ -1139,7 +1137,7 @@ fn repair_swatch_map(root: &Path, swatch_map: &SwatchMap) -> Result<(), String> 
             || item
                 .path()
                 .extension()
-                .map_or(true, |extension| extension != "pws")
+                .is_none_or(|extension| extension != "pws")
         {
             continue;
         }
@@ -1409,7 +1407,7 @@ pub(super) fn verify_packs(root: &Path) -> Result<usize, String> {
             || item
                 .path()
                 .extension()
-                .map_or(true, |extension| extension != "pws")
+                .is_none_or(|extension| extension != "pws")
         {
             continue;
         }
@@ -1454,7 +1452,7 @@ pub(super) fn verify_packs(root: &Path) -> Result<usize, String> {
             || item
                 .path()
                 .extension()
-                .map_or(true, |extension| extension != "pws")
+                .is_none_or(|extension| extension != "pws")
         {
             continue;
         }
@@ -1495,7 +1493,7 @@ pub(super) fn pack_inventory(root: &Path) -> Result<Vec<PackSummary>, String> {
             || item
                 .path()
                 .extension()
-                .map_or(true, |extension| extension != "pws")
+                .is_none_or(|extension| extension != "pws")
         {
             continue;
         }
@@ -1656,7 +1654,7 @@ fn read_manifest(path: &Path, expected_id: Option<&str>) -> Result<Vec<PackEntry
         if data_offset < HEADER_SIZE
             || data_offset
                 .checked_add(data_len)
-                .map_or(true, |end| end > offset)
+                .is_none_or(|end| end > offset)
             || (encoding == ENCODING_RAW && data_len != raw_length)
             || (encoding == ENCODING_ZSTD && raw_length == 0)
         {

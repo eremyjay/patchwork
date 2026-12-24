@@ -515,10 +515,12 @@ fn publish(cwd: &Path, args: &[String]) -> Result<(), String> {
             peer_name.as_deref().expect("peer name was set"),
             &thread,
             &peer_thread,
-            set_destination,
-            preview,
-            json,
-            include_loom_coordination,
+            super::exchange_peers::PublishOptions {
+                set_destination,
+                preview,
+                json,
+                include_loom_coordination,
+            },
         );
     }
     if !has_direct_endpoint {
@@ -534,10 +536,12 @@ fn publish(cwd: &Path, args: &[String]) -> Result<(), String> {
                 &peer_name,
                 &thread,
                 &peer_thread,
-                false,
-                preview,
-                json,
-                include_loom_coordination,
+                super::exchange_peers::PublishOptions {
+                    set_destination: false,
+                    preview,
+                    json,
+                    include_loom_coordination,
+                },
             );
         }
         if explicit_thread.is_none() {
@@ -705,8 +709,7 @@ pub(super) fn publish_direct(
                 transfer,
                 general_wants_haves: true,
             },
-            coordination_records,
-            coordination_omitted_records,
+            (coordination_records, coordination_omitted_records),
             &package_path,
         )?;
         (tip, report)
@@ -2158,8 +2161,10 @@ fn export_exchange(
                 transfer,
                 general_wants_haves: wants.is_some(),
             },
-            include_loom_coordination.then_some(coordination_records),
-            coordination_omitted_records,
+            (
+                include_loom_coordination.then_some(coordination_records),
+                coordination_omitted_records,
+            ),
             &package,
         )?
     };
@@ -3836,8 +3841,7 @@ fn prepare(cwd: &Path, args: &[String]) -> Result<(), String> {
         tip,
         revision_ids,
         required,
-        coordination_records,
-        coordination_omitted_records,
+        (coordination_records, coordination_omitted_records),
         Path::new(destination),
     )?;
     print_report(&report, json, "Prepared");
@@ -3858,7 +3862,15 @@ pub(super) fn export_local_thread(
     let tip = super::revision_for_thread(root, thread)?;
     let required = required_swatches(root, tip.as_deref())?;
     let revisions = reachable_revisions(root, tip.as_deref())?;
-    prepare_package(root, thread, tip, revisions, required, None, 0, destination)?;
+    prepare_package(
+        root,
+        thread,
+        tip,
+        revisions,
+        required,
+        (None, 0),
+        destination,
+    )?;
     Ok(())
 }
 
@@ -3868,16 +3880,21 @@ pub(super) fn import_local_thread(root: &Path, package: &Path, target: &str) -> 
     Ok(())
 }
 
+type CoordinationExport = (
+    Option<Vec<super::loom_coordination::CoordinationExportRecord>>,
+    usize,
+);
+
 fn prepare_package(
     source_root: &Path,
     source_thread: &str,
     tip: Option<String>,
     revision_ids: Vec<String>,
     required: BTreeMap<String, String>,
-    coordination_records: Option<Vec<super::loom_coordination::CoordinationExportRecord>>,
-    coordination_omitted_records: usize,
+    coordination: CoordinationExport,
     destination: &Path,
 ) -> Result<ExchangeReport, String> {
+    let (coordination_records, coordination_omitted_records) = coordination;
     let destination = absolute_destination(destination)?;
     match fs::symlink_metadata(&destination) {
         Ok(_) => {
@@ -3971,10 +3988,10 @@ fn prepare_transfer_package(
     tip: Option<String>,
     revision_ids: Vec<String>,
     plan: ExchangeTransferPlan,
-    coordination_records: Option<Vec<super::loom_coordination::CoordinationExportRecord>>,
-    coordination_omitted_records: usize,
+    coordination: CoordinationExport,
     destination: &Path,
 ) -> Result<ExchangeReport, String> {
+    let (coordination_records, coordination_omitted_records) = coordination;
     let ExchangeTransferPlan {
         required,
         transfer,
