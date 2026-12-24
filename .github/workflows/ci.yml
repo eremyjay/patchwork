@@ -1,0 +1,27 @@
+name: Patchwork CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  release-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: rustup toolchain install 1.89.0 --profile minimal --component clippy --component rustfmt
+      - name: Check formatting
+        run: cargo +1.89.0 fmt --all -- --check
+      - name: Test workspace
+        run: cargo +1.89.0 test --release --locked --workspace -- --test-threads=1
+      - name: Check all targets and features
+        run: cargo +1.89.0 clippy --release --locked --workspace --all-targets --all-features -- -D warnings

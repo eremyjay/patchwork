@@ -12,6 +12,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "alloc-no-stdlib"
+version = "2.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc7bb162ec39d46ab1ca8c77bf72e890535becd1751bb45f64c597edb4c8c6b3"
+
+[[package]]
+name = "alloc-stdlib"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e76a019e91224d279006ff972f1e984179a6e9feb050adba6ce8274aef23195"
+dependencies = [
+ "alloc-no-stdlib",
+]
+
+[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -33,6 +48,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88"
 dependencies = [
  "hybrid-array",
+]
+
+[[package]]
+name = "brotli"
+version = "8.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5cc91aac060a7a1e25823bdccbfb6af1875b88f17c6daac97894eed8207166b3"
+dependencies = [
+ "alloc-no-stdlib",
+ "alloc-stdlib",
+ "brotli-decompressor",
+]
+
+[[package]]
+name = "brotli-decompressor"
+version = "5.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a32acac15fe1967bc3986b2a6347dffc965602354ea6f450ad07e8bfd253583"
+dependencies = [
+ "alloc-no-stdlib",
+ "alloc-stdlib",
 ]
 
 [[package]]
@@ -558,6 +594,8 @@ dependencies = [
 [[package]]
 name = "product-os-log-trace"
 version = "0.0.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6010c2f1f2c4a41e355f861235f2774d7c42d210f8e2b407a94d5c98700a2042"
 dependencies = [
  "serde_json",
  "tracing",
@@ -567,12 +605,15 @@ dependencies = [
 name = "product-os-patchwork"
 version = "0.1.2"
 dependencies = [
+ "brotli",
  "libc",
+ "product-os-log-trace",
  "rusqlite",
  "serde",
  "serde_json",
  "sha1",
  "sha2 0.10.9",
+ "tempfile",
  "unicode-normalization",
  "windows-sys",
  "zstd",
@@ -599,6 +640,8 @@ dependencies = [
 [[package]]
 name = "product-os-vcs-client"
 version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ea076af87c6fe8a8a380574e53cf4445f9f100601297e79893182c4fbc845390"
 dependencies = [
  "libc",
  "product-os-patchwork",

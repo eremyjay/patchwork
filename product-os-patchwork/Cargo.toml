@@ -6,8 +6,8 @@ rust-version = "1.89"
 description = "Native local version control for parallel, agent-driven work"
 documentation = "https://docs.rs/product-os-patchwork"
 readme = "README.md"
-homepage = "https://github.com/eremyjay/product-os"
-repository = "https://github.com/eremyjay/product-os"
+homepage = "https://github.com/eremyjay/product-os-patchwork"
+repository = "https://github.com/eremyjay/product-os-patchwork"
 license = "Apache-2.0"
 exclude = ["deploy/**/data/**", "**/target/**", "**/__pycache__/**", "**/.env", "**/ssh_host_*_key"]
 
@@ -61,5 +61,3 @@ windows-sys = { version = "0.61", features = [
 product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tempfile = "3"
 
-[patch.crates-io]
-product-os-log-trace = { path = "../product-os-log-trace" }

@@ -1,0 +1,7 @@
+[workspace]
+members = ["product-os-patchwork", "product-os-patchwork-mcp"]
+resolver = "2"
+
+# Use the same native crate in the MCP server and its VCS client dependency.
+[patch.crates-io]
+product-os-patchwork = { path = "product-os-patchwork" }

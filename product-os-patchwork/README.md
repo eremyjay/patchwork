@@ -154,9 +154,7 @@ through `PATCHWORK_CAPABILITY_TOKEN`. Keep the token out of client configuration
 logs.
 
 Build the native CLI without MCP dependencies using
-`cargo build --release --no-default-features --bin patchwork`. The library
-exposes the MCP entry point as `product_os_patchwork::mcp::serve_stdio` with
-the default `mcp` feature.
+`cargo build --release --no-default-features --bin patchwork`. The MCP entry point is provided by the separate `product-os-patchwork-mcp` package.
 
 ## Optional Git command shim
 
