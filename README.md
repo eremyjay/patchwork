@@ -243,3 +243,7 @@ for recovery and conflict resolution procedures.
 ## License
 
 Licensed under [Apache License 2.0](LICENSE).
+
+## Workloom observability
+
+Enable `observability` to use `Workloom::perform_with_log_trace` with a host-owned hook. Events include operation categories, elapsed time and whether failed mutations may have taken effect. The ordinary CLI output contract remains unchanged.
