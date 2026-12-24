@@ -64,3 +64,7 @@ native capability policy.
 MCP protocol messages use stdout. Diagnostics use stderr. Patchwork and the
 VCS client use Apache-2.0. This MCP package uses GPL-3.0-only. Dependencies
 retain their own licenses.
+
+## Tool observability
+
+Enable `observability` and use `serve_stdio_with_log_trace` to supply a host-owned hook. Tool events report bounded operation categories, duration and outcome uncertainty. Tool arguments and credentials are excluded.
