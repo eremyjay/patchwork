@@ -1,4 +1,75 @@
-# Patchwork prototype
+# Product OS Patchwork
+
+[![Crates.io](https://img.shields.io/crates/v/product-os-patchwork)](https://crates.io/crates/product-os-patchwork)
+[![Documentation](https://docs.rs/product-os-patchwork/badge.svg)](https://docs.rs/product-os-patchwork)
+[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange.svg)](https://www.rust-lang.org)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
+
+[Source on GitHub](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork)
+
+Native local version control for parallel, agent-driven work. The crate
+provides the `patchwork` and `pw` CLIs and an in-process Workloom API.
+
+## Feature flags
+
+| Feature | Default | Description |
+| --- | --- | --- |
+| `git-shim` | no | Build the optional Git-compatible command. |
+| `observability` | no | Enable host-owned operation logging hooks. |
+| `benchmark-brotli` | no | Enable Brotli support in the codec benchmark. |
+
+The default feature set is empty.
+
+## Installation
+
+Install the published CLI with Cargo.
+
+```sh
+cargo install product-os-patchwork --locked
+```
+
+To use the version in this checkout, run the following from the repository root.
+
+```sh
+cargo install --path product-os-patchwork --locked
+```
+
+For library use, add the crate to your dependencies.
+
+```toml
+[dependencies]
+product-os-patchwork = "0.1"
+```
+
+See the [API documentation](https://docs.rs/product-os-patchwork) for the
+published API.
+
+## Quick start
+
+```sh
+mkdir example-workloom
+cd example-workloom
+patchwork init
+printf 'Hello, Patchwork!\n' > hello.txt
+pw include hello.txt
+pw record -m "Add greeting"
+pw status
+```
+
+For in-process access to an existing Workloom, use `Workloom::open`.
+
+```rust
+use product_os_patchwork::workloom::Workloom;
+
+fn main() -> Result<(), String> {
+    let loom = Workloom::open(".")?;
+    let status = loom.status()?;
+    println!("Active thread: {}", status.thread);
+    Ok(())
+}
+```
+
+## Overview
 
 Patchwork stores repository data in `.patchwork/`. It supports native
 threads and Worklooms, Git import and export, and an optional Git command
@@ -238,10 +309,10 @@ The repository container format is v12. Formats 7 through 11 upgrade on first
 access. Formats 2 through 6 are rejected. See [OPERATIONS.md](OPERATIONS.md)
 for recovery and conflict resolution procedures.
 
-## License
-
-Licensed under [Apache License 2.0](LICENSE).
-
 ## Workloom observability
 
 Enable `observability` to use `Workloom::perform_with_log_trace` with a host-owned hook. Events include operation categories, elapsed time and whether failed mutations may have taken effect. The ordinary CLI output contract remains unchanged.
+
+## License
+
+Licensed under [Apache License 2.0](LICENSE).
