@@ -1,6 +1,49 @@
-# Patchwork MCP
+# Product OS Patchwork MCP
 
-Install the native CLI and MCP server from their respective packages.
+[![Crates.io](https://img.shields.io/crates/v/product-os-patchwork-mcp)](https://crates.io/crates/product-os-patchwork-mcp)
+[![Documentation](https://docs.rs/product-os-patchwork-mcp/badge.svg)](https://docs.rs/product-os-patchwork-mcp)
+[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B-orange.svg)](https://www.rust-lang.org)
+[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
+
+[Source on GitHub](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork-mcp)
+
+An MCP server for a local Patchwork Workloom. It communicates with the native
+CLI through the versioned Patchwork API over stdio.
+
+## Feature flags
+
+| Feature | Default | Description |
+| --- | --- | --- |
+| `observability` | no | Enable host-owned tool observation hooks. |
+
+The default feature set is empty.
+
+## Installation
+
+Install both published packages with Cargo.
+
+```sh
+cargo install product-os-patchwork --locked
+cargo install product-os-patchwork-mcp --locked
+```
+
+To install the versions in this checkout, run these commands from the repository root.
+
+```sh
+cargo install --path product-os-patchwork --locked
+cargo install --path product-os-patchwork-mcp --locked
+```
+
+## Usage
+
+Initialize a Workloom with `patchwork init` in the desired directory, then
+start the server with its absolute path.
+
+```sh
+patchwork-mcp --workloom /absolute/path/to/workloom
+```
+
+## Configuration
 
 The server uses the versioned Patchwork API over a subprocess. Set
 `PATCHWORK_BIN` or pass `--patchwork-bin` to select the native executable.
@@ -68,3 +111,12 @@ retain their own licenses.
 ## Tool observability
 
 Enable `observability` and use `serve_stdio_with_log_trace` to supply a host-owned hook. Tool events report bounded operation categories, duration and outcome uncertainty. Tool arguments and credentials are excluded.
+
+## Documentation
+
+See the [API documentation](https://docs.rs/product-os-patchwork-mcp) and the
+[native Patchwork guide](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork).
+
+## License
+
+Licensed under [GPL-3.0-only](LICENSE).
