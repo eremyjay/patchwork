@@ -6,8 +6,8 @@ rust-version = "1.89"
 description = "Native local version control for parallel, agent-driven work"
 documentation = "https://docs.rs/product-os-patchwork"
 readme = "README.md"
-homepage = "https://github.com/eremyjay/product-os-patchwork"
-repository = "https://github.com/eremyjay/product-os-patchwork"
+homepage = "https://github.com/eremyjay/patchwork"
+repository = "https://github.com/eremyjay/patchwork"
 license = "Apache-2.0"
 exclude = ["deploy/**/data/**", "**/target/**", "**/__pycache__/**", "**/.env", "**/ssh_host_*_key"]
 
